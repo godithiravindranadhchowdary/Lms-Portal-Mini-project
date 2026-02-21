@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - LMS{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" class="rounded-circle mb-3" style="width: 150px; height: 150px; object-fit: cover;">
+                {% else %}
+                    <div class="rounded-circle bg-light d-inline-flex align-items-center justify-content-center mb-3" style="width: 150px; height: 150px;">
+                        <i class="fas fa-user fa-4x text-muted"></i>
+                    </div>
+                {% endif %}
+                
+                <h4>{{ user.get_full_name|default:user.username }}</h4>
+                <p class="text-muted">
+                    @{{ user.username }}
+                </p>
+                
+                {% if profile.role %}
+                    <p>
+                        <span class="badge bg-primary">{{ profile.get_role_display }}</span>
+                    </p>
+                {% endif %}
+                
+                {% if profile.phone %}
+                    <p class="mb-1">
+                        <i class="fas fa-phone"></i> {{ profile.phone }}
+                    </p>
+                {% endif %}
+                
+                <p class="text-muted">
+                    <i class="fas fa-calendar"></i> 
+                    Joined {{ user.date_joined|date:"M d, Y" }}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <!-- Edit Profile Form -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Edit Profile</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_avatar" class="form-label">Profile Picture</label>
+                        {{ form.avatar }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_bio" class="form-label">Bio</label>
+                        {{ form.bio }}
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="id_phone" class="form-label">Phone</label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="id_date_of_birth" class="form-label">Date of Birth</label>
+                            {{ form.date_of_birth }}
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Account Information -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Account Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>Username:</strong>
+                    <p>{{ user.username }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>Email:</strong>
+                    <p>{{ user.email }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>First Name:</strong>
+                    <p>{{ user.first_name }}</p>
+                </div>
+                <div class="mb-3">
+                    <strong>Last Name:</strong>
+                    <p>{{ user.last_name }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bio -->
+        {% if profile.bio %}
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">About</h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ profile.bio }}</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

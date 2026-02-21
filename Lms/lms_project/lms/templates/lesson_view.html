@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ lesson.title }} - LMS{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-9">
+        <!-- Lesson Content -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">{{ lesson.title }}</h3>
+                <small>{{ lesson.course.title }} | Lesson {{ lesson.order }}</small>
+            </div>
+            <div class="card-body">
+                {% if lesson.video_url %}
+                    <div class="mb-4">
+                        <iframe width="100%" height="400" src="{{ lesson.video_url }}" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                {% endif %}
+                
+                <h5>Content</h5>
+                <div class="lesson-content">
+                    {{ lesson.content|safe|linebreaks }}
+                </div>
+            </div>
+            <div class="card-footer">
+                {% if not progress.is_completed %}
+                    <form method="POST">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-check"></i> Mark as Completed
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-success mb-0">
+                        <i class="fas fa-check-circle"></i> You have completed this lesson
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-md-3">
+        <!-- Course Info -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">Course</h6>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'course_detail' lesson.course.id %}">
+                    <h6>{{ lesson.course.title }}</h6>
+                </a>
+                <p class="text-muted">
+                    <small>By {{ lesson.course.instructor.get_full_name|default:lesson.course.instructor.username }}</small>
+                </p>
+            </div>
+        </div>
+        
+        <!-- Lesson List -->
+        {% if other_lessons %}
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">Other Lessons</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for other_lesson in other_lessons %}
+                        <a href="{% url 'lesson_view' other_lesson.id %}" class="list-group-item list-group-item-action">
+                            <small>{{ other_lesson.title }}</small>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

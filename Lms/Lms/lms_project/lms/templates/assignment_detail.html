@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ assignment.title }} - LMS{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Assignment Details -->
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">{{ assignment.title }}</h3>
+                <small>{{ assignment.course.title }}</small>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <strong>Total Marks:</strong> {{ assignment.total_marks }}
+                        </p>
+                        <p class="mb-2">
+                            <strong>Due Date:</strong> {{ assignment.due_date|date:"M d, Y H:i" }}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="mb-2">
+                            <strong>Status:</strong> 
+                            <span class="badge bg-primary">{{ assignment.get_status_display }}</span>
+                        </p>
+                    </div>
+                </div>
+                
+                <h5>Description</h5>
+                <p>{{ assignment.description|safe|linebreaks }}</p>
+            </div>
+        </div>
+        
+        <!-- Submission Status -->
+        {% if submission %}
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Your Submission</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Status:</strong> 
+                        <span class="badge bg-{{ submission.status|default:'warning' }}">
+                            {{ submission.get_status_display }}
+                        </span>
+                    </p>
+                    <p class="mb-2">
+                        <strong>Submitted on:</strong> {{ submission.submitted_at|date:"M d, Y H:i" }}
+                    </p>
+                    {% if submission.marks_obtained %}
+                        <p class="mb-2">
+                            <strong>Marks Obtained:</strong> {{ submission.marks_obtained }}/{{ assignment.total_marks }}
+                        </p>
+                    {% endif %}
+                    {% if submission.feedback %}
+                        <div class="mt-3">
+                            <h6>Feedback</h6>
+                            <p>{{ submission.feedback }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+        
+        <!-- Submission Form -->
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">{% if submission %}Update{% else %}Submit{% endif %} Assignment</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label for="id_submission_text" class="form-label">Your Answer</label>
+                        {{ form.submission_text }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="id_submission_file" class="form-label">Upload File (Optional)</label>
+                        {{ form.submission_file }}
+                        <small class="form-text text-muted">Accepted formats: PDF, Doc, Images, etc.</small>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-paper-plane"></i> Submit Assignment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h6 class="mb-0">Course</h6>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'course_detail' assignment.course.id %}">
+                    <h6>{{ assignment.course.title }}</h6>
+                </a>
+                <p class="text-muted">
+                    <small>By {{ assignment.course.instructor.get_full_name|default:assignment.course.instructor.username }}</small>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

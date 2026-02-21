@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}Instructor Dashboard - LMS{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1>Instructor Dashboard</h1>
+        <p class="text-muted">Manage your courses and track student progress</p>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="card-text">My Courses</p>
+                        <h3>{{ total_courses }}</h3>
+                    </div>
+                    <i class="fas fa-book fa-3x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="card-text">Total Students</p>
+                        <h3>{{ total_students }}</h3>
+                    </div>
+                    <i class="fas fa-users fa-3x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="card-text">Assignments</p>
+                        <h3>{{ total_assignments }}</h3>
+                    </div>
+                    <i class="fas fa-tasks fa-3x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="card-text">Pending Grading</p>
+                        <h3>{{ pending_grading }}</h3>
+                    </div>
+                    <i class="fas fa-check-circle fa-3x opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- My Courses -->
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">My Courses</h5>
+    </div>
+    <div class="card-body">
+        {% if courses %}
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Course Title</th>
+                            <th>Status</th>
+                            <th>Enrolled Students</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in courses %}
+                            <tr>
+                                <td>
+                                    <h6 class="mb-0">{{ course.title }}</h6>
+                                    <small class="text-muted">{{ course.description|truncatewords:10 }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ course.status|default:'secondary' }}">
+                                        {{ course.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {{ course.enrollments.count }}
+                                </td>
+                                <td>
+                                    <a href="{% url 'course_detail' course.id %}" class="btn btn-sm btn-primary">
+                                        View
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted">You haven't created any courses yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Links to Admin Panel -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Management</h5>
+            </div>
+            <div class="card-body">
+                <a href="/admin/lms/course/" class="btn btn-primary me-2">
+                    <i class="fas fa-book"></i> Manage Courses
+                </a>
+                <a href="/admin/lms/assignment/" class="btn btn-secondary me-2">
+                    <i class="fas fa-tasks"></i> Manage Assignments
+                </a>
+                <a href="/admin/lms/submission/" class="btn btn-secondary">
+                    <i class="fas fa-file-upload"></i> Grade Submissions
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
